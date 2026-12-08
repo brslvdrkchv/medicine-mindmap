@@ -88,10 +88,6 @@
       button { padding: 6px 12px; font-size: 12px; }
     }
 
-    #mindmap.dir-tb { transform: rotate(90deg) scale(0.72); }
-    #mindmap.dir-tb .markmap-foreign > div { transform: rotate(-90deg); transform-origin: center; }
-    #mindmap.dir-bt { transform: rotate(-90deg) scale(0.72); }
-    #mindmap.dir-bt .markmap-foreign > div { transform: rotate(90deg); transform-origin: center; }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
   <script src="https://cdn.jsdelivr.net/npm/markmap-lib@0.17.2/dist/browser/index.iife.js"></script>
@@ -114,7 +110,6 @@
       <button onclick="expandAll()">Розгорнути все</button>
       <button onclick="collapseTo(2)">До 2 рівня</button>
       <button onclick="collapseTo(3)">До 3 рівня</button>
-      <button id="dirBtn" onclick="cycleDir()">↔️ Зліва направо</button>
       <button id="themeBtn" onclick="toggleTheme()">🌙 Темна</button>
     </div>
   </header>
@@ -382,20 +377,6 @@
       }
     }
 
-    const dirs = [
-      { cls: '', label: '↔️ Зліва направо' },
-      { cls: 'dir-tb', label: '⬇️ Зверху вниз' },
-      { cls: 'dir-bt', label: '⬆️ Знизу вгору' }
-    ];
-    let dirIdx = 0;
-    function cycleDir() {
-      dirIdx = (dirIdx + 1) % dirs.length;
-      const svg = document.getElementById('mindmap');
-      svg.classList.remove('dir-tb', 'dir-bt');
-      if (dirs[dirIdx].cls) svg.classList.add(dirs[dirIdx].cls);
-      document.getElementById('dirBtn').textContent = dirs[dirIdx].label;
-      setTimeout(() => mm.fit(), 120);
-    }
   </script>
 </body>
 </html>
