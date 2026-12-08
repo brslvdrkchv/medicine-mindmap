@@ -2,7 +2,7 @@
 <html lang="uk" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Медицина болю — Інтерактивна Mind-Map</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
@@ -64,6 +64,28 @@
     .markmap-node > circle { cursor: pointer; }
     .markmap-foreign { font-size: 14px; color: var(--text); }
     [data-theme="dark"] .markmap-foreign { color: #e3e3e3; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    header { animation: fadeIn 0.35s ease-out; }
+    button { transition: background 0.15s, transform 0.12s, box-shadow 0.15s; white-space: nowrap; }
+    button:active { transform: scale(0.95); }
+    #mindmap { touch-action: none; animation: fadeIn 0.45s ease-out; }
+    .markmap-node { transition: opacity 0.25s ease; }
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #202124; color: #fff; padding: 10px 20px; border-radius: 999px;
+      font-size: 14px; font-weight: 500; opacity: 0; pointer-events: none;
+      transition: opacity 0.25s, transform 0.25s; z-index: 100;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    @media (max-width: 720px) {
+      header { flex-direction: column; align-items: flex-start; padding: 10px 14px; gap: 10px; }
+      .title { font-size: 16px; }
+      .sub { font-size: 11px; }
+      .controls { width: 100%; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
+      button { padding: 6px 12px; font-size: 12px; }
+    }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
   <script src="https://cdn.jsdelivr.net/npm/markmap-lib@0.17.2/dist/browser/index.iife.js"></script>
@@ -79,7 +101,7 @@
   <header>
     <div>
       <div class="title">Медицина болю — Інтерактивна Mind-Map</div>
-      <div class="sub">Клікай по вузлах для розкриття · Колесо = зум · Перетягування = панорама</div>
+      <div class="sub">Тап по вузлу = розкрити · Щипок/колесо = зум · Палець = панорама</div>
     </div>
     <div class="controls">
       <button class="primary" onclick="fitView()">По центру</button>
@@ -87,9 +109,11 @@
       <button onclick="collapseTo(2)">До 2 рівня</button>
       <button onclick="collapseTo(3)">До 3 рівня</button>
       <button id="themeBtn" onclick="toggleTheme()">🌙 Темна</button>
+      <button onclick="shareMap()">🔗 Поділитися</button>
     </div>
   </header>
   <svg id="mindmap"></svg>
+  <div id="toast" class="toast">Посилання скопійовано!</div>
 
   <script id="md-data" type="text/markdown">
 # Медицина болю
@@ -304,7 +328,7 @@
 
     const mm = Markmap.create('#mindmap', {
       autoFit: true,
-      duration: 300,
+      duration: 420,
       maxWidth: 360,
       paddingX: 16,
       spacingVertical: 8,
@@ -332,6 +356,25 @@
     }
     const saved = localStorage.getItem('mm_theme');
     if (saved) applyTheme(saved);
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+    async function shareMap() {
+      const url = window.location.href;
+      if (navigator.share) {
+        try { await navigator.share({ title: 'Медицина болю — Mind-Map', url }); return; } catch (e) {}
+      }
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast('Посилання скопійовано!');
+      } catch (e) {
+        showToast('Скопіюй URL з адресного рядка');
+      }
+    }
   </script>
 </body>
 </html>
